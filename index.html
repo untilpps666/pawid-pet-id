@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PawID · 宠物身份证生成器</title>
+<meta name="description" content="填名字选性格，60 秒给毛孩子办一张能发小红书的身份证、护照、工牌或通缉令。">
+<style>
+:root{
+  --ink:#2b2118; --paper:#fff7ea; --card:#fffdf8; --line:#2b2118;
+  --accent:#ff7a45; --accent2:#ffb03a; --soft:#ffe3c2; --muted:#7a6a58;
+  --shadow:6px 6px 0 var(--ink); --radius:20px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+  background:
+    radial-gradient(560px 380px at 8% -60px, #ffd9a8 0%, transparent 65%),
+    radial-gradient(640px 420px at 102% 120px, #ffc7d9 0%, transparent 65%),
+    radial-gradient(520px 520px at 50% 115%, #c9ecd9 0%, transparent 65%),
+    var(--paper);
+  color:var(--ink); min-height:100vh; overflow-x:hidden;
+}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid #4d96ff;outline-offset:2px}
+
+/* ---------- header ---------- */
+header{max-width:1240px;margin:0 auto;padding:26px 20px 6px;display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-badge{width:54px;height:54px;border:3px solid var(--line);border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;box-shadow:4px 4px 0 var(--line);transform:rotate(-4deg)}
+.logo-badge svg{width:34px;height:34px;fill:#fff}
+.logo h1{font-size:30px;letter-spacing:.5px;line-height:1}
+.logo h1 span{color:var(--accent)}
+.logo p{font-size:13px;color:var(--muted);margin-top:4px;font-weight:600}
+.head-actions{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pill{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;box-shadow:3px 3px 0 var(--line)}
+.pill.fps{font-variant-numeric:tabular-nums}
+.switch{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 8px 6px 13px;font-size:12.5px;font-weight:800;box-shadow:3px 3px 0 var(--line)}
+.switch button{width:44px;height:24px;border:2px solid var(--line);border-radius:999px;background:#e9ddc9;position:relative;transition:background .2s}
+.switch button::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;border:2px solid var(--line);transition:transform .2s}
+.switch button[aria-checked="true"]{background:#7ed6a5}
+.switch button[aria-checked="true"]::after{transform:translateX(20px)}
+
+.hero{max-width:1240px;margin:0 auto;padding:14px 20px 4px}
+.hero h2{font-size:clamp(26px,4.4vw,42px);line-height:1.18;font-weight:900}
+.hero h2 em{font-style:normal;background:linear-gradient(transparent 58%,#ffd166 58%);padding:0 4px}
+.hero p{margin-top:8px;color:var(--muted);font-weight:600;font-size:15px;max-width:720px;line-height:1.65}
+.examples{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.examples .lbl{align-self:center;font-weight:900;font-size:13px}
+.ex-btn{border:2.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 15px;font-weight:800;font-size:14px;box-shadow:3px 3px 0 var(--line);transition:transform .15s,box-shadow .15s}
+.ex-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+.ex-btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.ex-btn small{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:1px}
+
+/* ---------- layout ---------- */
+main{max-width:1240px;margin:0 auto;padding:20px;display:grid;grid-template-columns:minmax(340px,470px) 1fr;gap:26px;align-items:start}
+@media(max-width:920px){main{grid-template-columns:minmax(0,1fr)}}
+main>*{min-width:0}
+.field{min-width:0}
+.field input,.field select,.field textarea{min-width:0}
+.panel{background:var(--card);border:3px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+.panel h3{font-size:17px;font-weight:900;display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.panel h3 .no{width:25px;height:25px;border:2.5px solid var(--line);border-radius:8px;background:var(--accent2);display:grid;place-items:center;font-size:13px;transform:rotate(-4deg)}
+.panel + .panel{margin-top:22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:900;margin-bottom:5px}
+.field label i{font-style:normal;color:#e5484d}
+.field input,.field select,.field textarea{
+  width:100%;border:2.5px solid var(--line);border-radius:12px;background:#fff;
+  padding:10px 12px;font-size:14.5px;font-weight:600;color:var(--ink);
+}
+.field textarea{resize:vertical;min-height:44px;line-height:1.5}
+.field input.err{border-color:#e5484d;background:#fff1f1}
+.hint{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2.5px solid var(--line);background:#fff;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:800;transition:transform .12s,background .12s}
+.chip:hover{transform:translateY(-1px)}
+.chip.on{background:var(--ink);color:#ffd166}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.seg button{border:2.5px solid var(--line);background:#fff;border-radius:13px;padding:10px 4px;font-weight:900;font-size:14px;transition:transform .12s,background .12s}
+.seg button small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.seg button.on{background:var(--accent);color:#fff;box-shadow:3px 3px 0 var(--line)}
+.seg button.on small{color:#ffe9dd}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.theme{border:2.5px solid var(--line);border-radius:14px;padding:9px;text-align:left;background:#fff;font-weight:900;font-size:12.5px;transition:transform .12s}
+.theme:hover{transform:translateY(-2px)}
+.theme .sw{display:block;height:30px;border-radius:9px;border:2px solid var(--line);margin-bottom:6px}
+.theme.on{box-shadow:3px 3px 0 var(--line);background:#fff3df}
+.photo-row{display:flex;gap:12px;align-items:center}
+.photo-thumb{width:64px;height:64px;border:2.5px dashed var(--line);border-radius:14px;background:#fff3df;display:grid;place-items:center;overflow:hidden;flex:none;font-size:11px;font-weight:800;color:var(--muted);text-align:center;padding:4px}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.btn{border:2.5px solid var(--line);border-radius:13px;background:#fff;padding:10px 16px;font-weight:900;font-size:14px;box-shadow:3px 3px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.gold{background:var(--accent2)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.dice-row{display:flex;gap:10px;align-items:stretch}
+.dice-row .title-box{flex:1;border:2.5px solid var(--line);border-radius:13px;background:#fff3df;padding:9px 13px;font-weight:900;font-size:14.5px;display:flex;align-items:center}
+.dice-row .title-box small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+
+/* ---------- poster / card ---------- */
+.stage{position:sticky;top:18px}
+@media(max-width:920px){.stage{position:static}}
+.poster{
+  --t1:#ff7a45;--t2:#ffb03a;--t3:#ffe3c2;--tink:#2b2118;--tcard:#fffdf8;
+  position:relative;border:3px solid var(--line);border-radius:26px;box-shadow:8px 8px 0 var(--line);
+  background:linear-gradient(155deg,var(--t3) 0%,#fffdf8 46%,var(--t3) 130%);
+  padding:26px 26px 20px;overflow:hidden;
+}
+.poster::before,.poster::after{content:"";position:absolute;border-radius:50%;border:3px solid var(--line);opacity:.16;pointer-events:none}
+.poster::before{width:300px;height:300px;right:-110px;top:-120px;background:var(--t1)}
+.poster::after{width:210px;height:210px;left:-90px;bottom:-100px;background:var(--t2)}
+.float-paw{position:absolute;fill:var(--t1);opacity:.20;pointer-events:none;animation:floaty 5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-9px) rotate(4deg)}}
+.poster-head{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.poster-head .kicker{font-size:12px;font-weight:900;letter-spacing:3px;color:var(--t1)}
+.poster-head h4{font-size:clamp(24px,3.4vw,34px);font-weight:900;line-height:1.15;margin-top:3px}
+.poster-head .sub{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
+.stamp{flex:none;width:76px;height:76px;border:3px solid #e5484d;color:#e5484d;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-size:12.5px;line-height:1.3;transform:rotate(11deg);background:rgba(255,255,255,.55);padding:6px}
+.idcard{
+  position:relative;z-index:2;background:var(--tcard);border:3px solid var(--line);border-radius:20px;
+  box-shadow:6px 6px 0 rgba(43,33,24,.9);overflow:hidden;transform:rotate(-.6deg);
+}
+.idcard .band{background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff;padding:11px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:3px solid var(--line)}
+.idcard .band b{font-size:17px;letter-spacing:2px}
+.idcard .band span{font-size:11px;font-weight:800;letter-spacing:1.5px;opacity:.92;text-align:right}
+.idcard .body{display:grid;grid-template-columns:168px 1fr;gap:18px;padding:18px}
+@media(max-width:560px){.idcard .body{grid-template-columns:1fr}}
+.avatar{border:3px solid var(--line);border-radius:16px;overflow:hidden;background:linear-gradient(160deg,var(--t3),#fff);aspect-ratio:4/4.6;display:grid;place-items:center;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar svg{width:78%;height:78%}
+.avatar .holo{position:absolute;inset:auto 0 0 0;height:26%;background:linear-gradient(105deg,transparent 20%,rgba(255,255,255,.55) 45%,transparent 70%);pointer-events:none}
+.id-name{font-size:clamp(30px,4.6vw,44px);font-weight:900;line-height:1.05;word-break:break-all}
+.id-title{display:inline-block;margin-top:7px;background:var(--ink);color:#ffd166;border-radius:999px;padding:4px 13px;font-size:13px;font-weight:900}
+.id-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px 16px;margin-top:15px}
+.id-grid div{border-bottom:2px dashed #e5d5ba;padding-bottom:5px;min-width:0}
+.id-grid dt{font-size:10.5px;font-weight:900;letter-spacing:1.5px;color:var(--muted)}
+.id-grid dd{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.id-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;padding:0 18px 16px}
+.barcode{height:38px;width:170px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 5px,var(--ink) 5px 8px,transparent 8px 11px,var(--ink) 11px 12px,transparent 12px 16px)}
+.id-no{font-size:11.5px;font-weight:800;letter-spacing:1.2px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.sign{font-size:11px;font-weight:800;color:var(--muted);text-align:center}.sign span{display:block;font-size:19px;color:var(--ink);font-weight:900;transform:rotate(-3deg);border-bottom:2.5px solid var(--ink);padding:2px 14px 3px;margin-top:2px;white-space:nowrap}
+.seal{width:62px;height:62px;flex:none;border:3px solid var(--t1);color:var(--t1);border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:12px;text-align:center;line-height:1.25;transform:rotate(-8deg);background:rgba(255,255,255,.6)}
+.poster-mid{position:relative;z-index:2;display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:18px}
+@media(max-width:560px){.poster-mid{grid-template-columns:1fr}}
+.mini{background:rgba(255,253,248,.92);border:2.5px solid var(--line);border-radius:16px;padding:14px 16px}
+.mini h5{font-size:12px;font-weight:900;letter-spacing:2px;color:var(--t1);margin-bottom:10px}
+.stat{display:grid;grid-template-columns:52px 1fr 30px;align-items:center;gap:9px;margin-bottom:8px;font-size:12.5px;font-weight:900}
+.stat .track{height:11px;border:2px solid var(--line);border-radius:999px;background:#fff;overflow:hidden}
+.stat .fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--t1),var(--t2));transition:width .55s cubic-bezier(.2,.9,.25,1)}
+.stat output{text-align:right;font-variant-numeric:tabular-nums}
+.tag-pills{display:flex;flex-wrap:wrap;gap:7px}
+.tag-pills span{border:2px solid var(--line);background:var(--t3);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:900}
+.motto{font-size:16.5px;font-weight:900;line-height:1.55;margin-top:11px}
+.motto::before{content:"“";color:var(--t1)}
+.motto::after{content:"”";color:var(--t1)}
+.poster-foot{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;font-size:12px;font-weight:800;color:var(--muted)}
+.poster-foot b{color:var(--ink)}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:18px}
+@media(max-width:640px){.actions{grid-template-columns:1fr 1fr}}
+.actions .btn{padding:14px 8px;font-size:15px}
+
+/* ---------- history / footer ---------- */
+.hist-tools{display:flex;gap:10px;margin-bottom:12px}
+.hist-tools input{flex:1;border:2.5px solid var(--line);border-radius:12px;padding:10px 13px;font-size:14px;font-weight:600;background:#fff;min-width:0}
+.hist-stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hist-item{display:flex;align-items:center;gap:12px;border:2.5px solid var(--line);border-radius:15px;background:#fff;padding:11px 14px;margin-bottom:10px}
+.hist-dot{width:38px;height:38px;flex:none;border:2.5px solid var(--line);border-radius:12px;display:grid;place-items:center}
+.hist-dot svg{width:22px;height:22px;fill:#fff}
+.hist-item .meta{flex:1;min-width:0}
+.hist-item .meta b{font-size:15px}
+.hist-item .meta p{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.hist-item .btn{padding:7px 12px;font-size:12.5px;box-shadow:2px 2px 0 var(--line)}
+.empty{border:2.5px dashed #cdbb9c;border-radius:15px;padding:22px;text-align:center;color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.7;background:#fffaf0}
+footer{max-width:1240px;margin:0 auto;padding:6px 20px 44px}
+.foot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:820px){.foot-grid{grid-template-columns:1fr}}
+details.panel summary{cursor:pointer;font-weight:900;font-size:15px;list-style:none}
+details.panel summary::-webkit-details-marker{display:none}
+details.panel summary::after{content:"＋";float:right;color:var(--accent)}
+details.panel[open] summary::after{content:"－"}
+details.panel p,details.panel li{font-size:13.5px;line-height:1.75;color:#54463a;font-weight:600}
+details.panel ul{padding-left:18px;margin-top:8px}
+details.panel p{margin-top:8px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);background:var(--ink);color:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:12px 22px;font-weight:900;font-size:14px;box-shadow:4px 4px 0 rgba(43,33,24,.35);transition:transform .3s cubic-bezier(.2,.9,.25,1.2);z-index:50;max-width:92vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+body.smooth .float-paw{animation:none}
+body.smooth .stat .fill{transition:none}
+@media(prefers-reduced-motion:reduce){.float-paw{animation:none}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-badge" aria-hidden="true"><svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="22" cy="44" rx="10" ry="14" transform="rotate(-18 22 44)"/><ellipse cx="41" cy="31" rx="10" ry="15" transform="rotate(-6 41 31)"/><ellipse cx="61" cy="31" rx="10" ry="15" transform="rotate(6 61 31)"/><ellipse cx="80" cy="44" rx="10" ry="14" transform="rotate(18 80 44)"/></svg></div>
+    <div><h1>Paw<span>ID</span></h1><p>宠物身份证生成器 · v1.0.0</p></div>
+  </div>
+  <div class="head-actions">
+    <span class="pill fps" id="fpsPill">FPS 测算中…</span>
+    <span class="switch">流畅模式 <button id="smoothBtn" role="switch" aria-checked="false" aria-label="流畅模式"></button></span>
+  </div>
+</header>
+
+<section class="hero">
+  <h2>给毛孩子办张<em>身份证</em>，<br>60 秒生成能发小红书的证件照。</h2>
+  <p>填名字、选性格，本地文案引擎自动生成专属称号和五维性格雷达；身份证、护照、工牌、通缉令四种卡型随便换，导出 1080×1350 高清图。照片只在本机处理，不上传。</p>
+  <div class="examples">
+    <span class="lbl">一键示例（虚构）</span>
+    <button class="ex-btn" data-ex="0">奶盖 · 猫<small>黏人小公主</small></button>
+    <button class="ex-btn" data-ex="1">旺财 · 狗<small>拆家大队长</small></button>
+    <button class="ex-btn" data-ex="2">团子 · 兔<small>干饭永动机</small></button>
+  </div>
+</section>
+
+<main>
+  <div>
+    <section class="panel">
+      <h3><span class="no">1</span>毛孩子档案</h3>
+      <div class="grid2">
+        <div class="field"><label for="fName">名字 <i>*</i></label><input id="fName" maxlength="10" placeholder="比如：奶盖"></div>
+        <div class="field"><label for="fSpecies">物种</label>
+          <select id="fSpecies"><option>猫</option><option>狗</option><option>兔子</option><option>鸟</option><option>仓鼠</option><option>其他</option></select></div>
+        <div class="field"><label for="fBreed">品种</label><input id="fBreed" maxlength="14" placeholder="比如：布偶猫"></div>
+        <div class="field"><label for="fGender">性别</label>
+          <select id="fGender"><option>小公主</option><option>小王子</option><option>保密</option></select></div>
+        <div class="field"><label for="fBirth">生日 / 到家日</label><input id="fBirth" type="date"></div>
+        <div class="field"><label for="fCity">常驻城市</label><input id="fCity" maxlength="10" placeholder="比如：成都"></div>
+        <div class="field"><label for="fOwner">铲屎官昵称</label><input id="fOwner" maxlength="12" placeholder="比如：阿橘妈妈"></div>
+        <div class="field"><label for="fFood">最爱食物</label><input id="fFood" maxlength="12" placeholder="比如：冻干鸡肉"></div>
+      </div>
+      <div class="field"><label>证件照（可选，不传也能用插画头像）</label>
+        <div class="photo-row">
+          <div class="photo-thumb" id="photoThumb">还没传照片</div>
+          <div>
+            <button class="btn" id="photoBtn" type="button">上传照片</button>
+            <button class="btn" id="photoClear" type="button">用插画头像</button>
+            <p class="hint">照片只在你的浏览器里裁剪，不会上传到任何服务器。</p>
+          </div>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" hidden>
+      </div>
+      <div class="field"><label>性格标签（选 1–5 个，决定称号和雷达）</label>
+        <div class="chips" id="tagChips"></div>
+      </div>
+      <div class="field"><label for="fMotto">座右铭（留空自动生成）</label>
+        <textarea id="fMotto" maxlength="40" placeholder="比如：罐罐在手，天下我有"></textarea></div>
+      <div class="dice-row">
+        <div class="title-box"><div><small>专属称号（本地引擎生成）</small><span id="titleText">—</span></div></div>
+        <button class="btn gold" id="diceBtn" type="button">换一个称号</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h3><span class="no">2</span>选卡型和主题</h3>
+      <div class="field"><label>卡型</label>
+        <div class="seg" id="typeSeg">
+          <button data-type="id" class="on">身份证<small>正经又可爱</small></button>
+          <button data-type="passport">护照<small>环游世界</small></button>
+          <button data-type="badge">工牌<small>打工猫狗</small></button>
+          <button data-type="wanted">通缉令<small>悬赏罐罐</small></button>
+        </div>
+      </div>
+      <div class="field"><label>主题配色</label><div class="themes" id="themeGrid"></div></div>
+      <button class="btn" id="shuffleBtn" type="button" style="width:100%">随机换装（卡型 + 主题一起换）</button>
+    </section>
+
+    <section class="panel">
+      <h3><span class="no">3</span>我的收藏</h3>
+      <div class="hist-stats" id="histStats"></div>
+      <div class="hist-tools">
+        <input id="histSearch" placeholder="搜索收藏：名字 / 品种 / 城市">
+        <button class="btn" id="histClear" type="button">清空</button>
+      </div>
+      <div id="histList"></div>
+      <p class="hint">收藏保存在浏览器 localStorage（不含照片），换设备不会同步。</p>
+    </section>
+  </div>
+  <div class="stage">
+    <div class="poster" id="poster">
+      <svg class="float-paw" style="width:52px;right:34px;top:120px" viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="22" cy="44" rx="10" ry="14" transform="rotate(-18 22 44)"/><ellipse cx="41" cy="31" rx="10" ry="15"/><ellipse cx="61" cy="31" rx="10" ry="15"/><ellipse cx="80" cy="44" rx="10" ry="14" transform="rotate(18 80 44)"/></svg>
+      <svg class="float-paw" style="width:36px;left:26px;bottom:150px;animation-delay:1.6s" viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="22" cy="44" rx="10" ry="14" transform="rotate(-18 22 44)"/><ellipse cx="41" cy="31" rx="10" ry="15"/><ellipse cx="61" cy="31" rx="10" ry="15"/><ellipse cx="80" cy="44" rx="10" ry="14" transform="rotate(18 80 44)"/></svg>
+      <div class="poster-head">
+        <div>
+          <div class="kicker">PAWID · OFFICIAL CUTE</div>
+          <h4 id="posterTitle">毛孩子身份证</h4>
+          <p class="sub" id="posterSub">经铲屎官本人认证，颜值与饭量均属实。</p>
+        </div>
+        <div class="stamp" id="stampText">铲屎官<br>已认证</div>
+      </div>
+
+      <div class="idcard">
+        <div class="band"><b id="bandTitle">宠物身份证</b><span id="bandEn">PET IDENTITY CARD</span></div>
+        <div class="body">
+          <div class="avatar" id="avatarBox"><div class="holo"></div></div>
+          <div>
+            <div class="id-name" id="cardName">奶盖</div>
+            <span class="id-title" id="cardTitle">—</span>
+            <dl class="id-grid">
+              <div><dt>物种 SPECIES</dt><dd id="gSpecies">猫</dd></div>
+              <div><dt>品种 BREED</dt><dd id="gBreed">布偶猫</dd></div>
+              <div><dt>性别 GENDER</dt><dd id="gGender">小公主</dd></div>
+              <div><dt>生日 BIRTHDAY</dt><dd id="gBirth">—</dd></div>
+              <div><dt>常驻城市 CITY</dt><dd id="gCity">成都</dd></div>
+              <div><dt>铲屎官 HUMAN</dt><dd id="gOwner">—</dd></div>
+              <div><dt>最爱食物 FAVORITE</dt><dd id="gFood">—</dd></div>
+              <div><dt id="gExtraLabel">有效期 VALID</dt><dd id="gExtra">终身有效</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="id-foot">
+          <div><div class="barcode" aria-hidden="true"></div><div class="id-no" id="idNo">PAW-0000-0000</div></div>
+          <div class="sign">铲屎官签名<span id="signName">阿橘妈妈</span></div><div class="seal" id="sealText">官方<br>认证</div>
+        </div>
+      </div>
+
+      <div class="poster-mid">
+        <div class="mini">
+          <h5>性格雷达 PERSONALITY</h5>
+          <div id="statBox"></div>
+        </div>
+        <div class="mini">
+          <h5>性格标签 TAGS</h5>
+          <div class="tag-pills" id="tagPills"></div>
+          <p class="motto" id="mottoText">罐罐在手，天下我有</p>
+        </div>
+      </div>
+
+      <div class="poster-foot">
+        <span>由 <b>PawID</b> 生成 · 给毛孩子一个正式身份</span>
+        <span id="posterDate"></span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="exportBtn" type="button">导出高清图</button>
+      <button class="btn gold" id="copyBtn" type="button">复制分享文案</button>
+      <button class="btn" id="saveBtn" type="button">存入收藏</button>
+      <button class="btn" id="againBtn" type="button">再办一张</button>
+    </div>
+    <p class="hint" style="margin-top:10px">导出为 1080×1350 PNG，正好适配小红书 / 朋友圈竖图。通缉令卡型纯属娱乐，悬赏请用罐罐支付。</p>
+  </div>
+</main>
+
+<footer>
+  <div class="foot-grid">
+    <details class="panel" open>
+      <summary>怎么用（30 秒）</summary>
+      <ul>
+        <li>填名字、选 1–5 个性格标签，称号和雷达会自动生成。</li>
+        <li>可以上传一张正面照当证件照，不传就用插画头像。</li>
+        <li>换卡型和主题，点「导出高清图」保存，发小红书或朋友圈。</li>
+        <li>「存入收藏」把档案存本机，下次一键载入再办新卡。</li>
+      </ul>
+    </details>
+    <details class="panel">
+      <summary>免费版 / Pro 版（变现假设）</summary>
+      <p>免费版：4 种卡型、6 套主题、高清导出，卡面带 PawID 品牌字，靠分享传播。</p>
+      <p>Pro 假设 ¥19.9 一次性：主题包（节日/生日/婚礼）、去品牌字、双宠合影卡、生日倒计时海报；实体 PVC 宠物卡定制假设 ¥39 起。以上均为定价假设，不保证收入。</p>
+    </details>
+    <details class="panel">
+      <summary>性能与隐私说明</summary>
+      <p>零依赖单文件，离线双击可用；无粒子/WebGL，动画仅 transform/opacity 且元素 ≤4，导出画布固定 1080×1350。帧率过低会自动开启流畅模式，也可手动切换。照片与收藏只存本机浏览器，不上传、不联网。</p>
+      <p>建议仓库名：<b>pawid-pet-id</b> · “Turn your pet into an official ID card in 60 seconds.” MIT 许可。</p>
+    </details>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const THEMES=[
+ {id:"cream",name:"奶油橘",t1:"#ff7a45",t2:"#ffb03a",t3:"#ffe3c2"},
+ {id:"mint",name:"薄荷苏打",t1:"#12b886",t2:"#4dd0a6",t3:"#d3f4e5"},
+ {id:"grape",name:"葡萄汽水",t1:"#7c4dff",t2:"#b388ff",t3:"#e6dcff"},
+ {id:"sakura",name:"樱花奶盖",t1:"#f06292",t2:"#ff9ebc",t3:"#ffe0ea"},
+ {id:"night",name:"夜空霓虹",t1:"#3d5afe",t2:"#00b8d9",t3:"#dbe4ff"},
+ {id:"matcha",name:"抹茶拿铁",t1:"#689f38",t2:"#aed581",t3:"#e6f2d8"}
+];
+const TYPES={
+ id:{poster:"毛孩子身份证",sub:"经铲屎官本人认证，颜值与饭量均属实。",band:"宠物身份证",en:"PET IDENTITY CARD",stamp:"铲屎官<br>已认证",seal:"官方<br>认证",extraLabel:"有效期 VALID",extra:"终身有效"},
+ passport:{poster:"环游世界护照",sub:"持此护照，可自由出入沙发、阳台与罐罐柜。",band:"宠物护照",en:"PET PASSPORT",stamp:"海关<br>已放行",seal:"免签<br>全球",extraLabel:"签证 VISA",extra:"罐罐国免签"},
+ badge:{poster:"打工猫狗工牌",sub:"岗位：首席可爱官。薪资：每日罐罐，按时发放。",band:"员工工牌",en:"STAFF BADGE",stamp:"人事部<br>已录用",seal:"首席<br>可爱官",extraLabel:"岗位 ROLE",extra:"首席可爱官"},
+ wanted:{poster:"全城通缉令",sub:"罪名：过分可爱，偷走铲屎官的心。悬赏：罐罐十个。",band:"通缉令",en:"WANTED · REWARD 10 CANS",stamp:"悬赏<br>罐罐×10",seal:"极度<br>可爱",extraLabel:"悬赏 REWARD",extra:"罐罐 ×10"}
+};
+const ALL_TAGS=["黏人精","干饭王","拆家高手","高冷","社牛","胆小鬼","夜猫子","睡神","话痨","颜值担当","戏精","暖宝宝"];
+const TAG_STATS={ // 黏人,干饭,捣蛋,颜值,战斗力
+ "黏人精":[28,4,2,6,0],"干饭王":[6,30,6,2,8],"拆家高手":[2,8,32,0,16],"高冷":[-14,0,2,18,10],
+ "社牛":[20,6,10,10,6],"胆小鬼":[14,-2,-16,8,-18],"夜猫子":[4,10,20,4,12],"睡神":[10,6,-12,10,-8],
+ "话痨":[18,4,12,4,8],"颜值担当":[6,0,0,30,2],"戏精":[14,6,18,14,6],"暖宝宝":[26,4,-4,12,-2]
+};
+const STAT_NAMES=["黏人","干饭","捣蛋","颜值","战斗力"];
+const TITLE_A=["罐罐","沙发","阳台","被窝","猫条","冻干","小鱼干","鸡胸肉","逗猫棒","纸箱子","窗台","地毯"];
+const TITLE_B=["守护者","大队长","代言人","首席官","收藏家","巡逻员","品鉴师","统治者","合伙人","质检员"];
+const TITLE_C=["黏人小公主","拆家大队长","干饭永动机","高冷影帝","社牛本牛","睡神本神","戏精本精","暖手宝本宝","夜行侠客","颜值天花板"];
+const MOTTOS=["罐罐在手，天下我有","可爱不是罪，撒娇是本事","睡醒就吃，吃饱就睡","这个家，没我得散","颜值即正义，饭量即实力","别问，问就是在等开饭","沙发是我的，你也是我的","每天卖萌，月入罐罐"];
+const EXAMPLES=[
+ {name:"奶盖",species:"猫",breed:"布偶猫",gender:"小公主",birth:"2024-03-14",city:"成都",owner:"阿橘妈妈",food:"冻干鸡肉",tags:["黏人精","颜值担当","暖宝宝"],motto:"罐罐在手，天下我有",type:"id",theme:"sakura"},
+ {name:"旺财",species:"狗",breed:"柯基",gender:"小王子",birth:"2023-08-02",city:"深圳",owner:"遛狗人小王",food:"鸡胸肉",tags:["拆家高手","社牛","干饭王"],motto:"这个家，没我得散",type:"wanted",theme:"cream"},
+ {name:"团子",species:"兔子",breed:"垂耳兔",gender:"小公主",birth:"2025-01-20",city:"杭州",owner:"胡萝卜股东",food:"提摩西草",tags:["干饭王","胆小鬼","睡神"],motto:"睡醒就吃，吃饱就睡",type:"passport",theme:"mint"}
+];
+let state={type:"id",theme:"cream",tags:["黏人精","颜值担当"],titleSeed:0,photo:null};
+let toastTimer=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),2600)}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function seededPick(arr,seed){return arr[(seed>>>0)%arr.length]}
+function currentData(){
+ return{name:$("fName").value.trim(),species:$("fSpecies").value,breed:$("fBreed").value.trim(),
+ gender:$("fGender").value,birth:$("fBirth").value,city:$("fCity").value.trim(),
+ owner:$("fOwner").value.trim(),food:$("fFood").value.trim(),motto:$("fMotto").value.trim(),
+ tags:[...state.tags],type:state.type,theme:state.theme,titleSeed:state.titleSeed};
+}
+function computeStats(d){
+ const base=[42,46,34,48,38],h=hashStr(d.name+d.species);
+ const stats=base.map((b,i)=>b+((h>>>(i*4))%13)-6);
+ d.tags.forEach(t=>{const m=TAG_STATS[t];if(m)m.forEach((v,i)=>stats[i]+=v)});
+ return stats.map(v=>Math.max(5,Math.min(99,Math.round(v))));
+}
+function computeTitle(d){
+ const h=hashStr(d.name+d.tags.join(",")+d.species)+state.titleSeed*7919;
+ if(state.titleSeed%3===2)return seededPick(TITLE_C,h);
+ return seededPick(TITLE_A,h)+seededPick(TITLE_B,h>>4);
+}
+function petIdNo(d){
+ const h=hashStr(d.name+d.birth+d.species);
+ const a=String(h%10000).padStart(4,"0"),b=String((h>>8)%10000).padStart(4,"0");
+ return "PAW-"+a+"-"+b;
+}
+function fmtBirth(v){
+ if(!v)return"保密";
+ const p=v.split("-");if(p.length!==3)return v;
+ const now=new Date(),b=new Date(+p[0],+p[1]-1,+p[2]);
+ let age=now.getFullYear()-b.getFullYear();
+ const m=now.getMonth()-b.getMonth();
+ if(m<0||(m===0&&now.getDate()<b.getDate()))age--;
+ const ageTxt=age<=0?"不满 1 岁":age+" 岁";
+ return p[0]+"."+p[1]+"."+p[2]+"（"+ageTxt+"）";
+}
+function avatarSVG(species,t1,t2){
+ const ear={
+  "猫":'<path d="M26 42 L16 8 L48 24 Z" fill="'+t1+'" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/><path d="M74 42 L84 8 L52 24 Z" fill="'+t1+'" stroke="#2b2118" stroke-width="3" stroke-linejoin="round"/><path d="M27 34 L22 17 L40 26 Z" fill="#ffd9e2"/><path d="M73 34 L78 17 L60 26 Z" fill="#ffd9e2"/>',
+  "狗":'<ellipse cx="20" cy="46" rx="11" ry="24" fill="'+t1+'" transform="rotate(14 20 46)"/><ellipse cx="80" cy="46" rx="11" ry="24" fill="'+t1+'" transform="rotate(-14 80 46)"/>',
+  "兔子":'<ellipse cx="36" cy="20" rx="9" ry="22" fill="'+t1+'"/><ellipse cx="64" cy="20" rx="9" ry="22" fill="'+t1+'"/><ellipse cx="36" cy="22" rx="4.5" ry="15" fill="#ffd9e2"/><ellipse cx="64" cy="22" rx="4.5" ry="15" fill="#ffd9e2"/>',
+  "鸟":'<path d="M50 16 q4-12 14-13 q-2 10-9 14 Z" fill="'+t1+'"/><path d="M44 18 q-3-11-13-12 q2 10 8 13 Z" fill="'+t2+'"/>',
+  "仓鼠":'<circle cx="28" cy="30" r="11" fill="'+t1+'"/><circle cx="72" cy="30" r="11" fill="'+t1+'"/><circle cx="28" cy="30" r="5.5" fill="#ffd9e2"/><circle cx="72" cy="30" r="5.5" fill="#ffd9e2"/>',
+  "其他":'<circle cx="28" cy="30" r="10" fill="'+t1+'"/><circle cx="72" cy="30" r="10" fill="'+t1+'"/>'
+ }[species]||"";
+ const beak=species==="鸟"?'<path d="M42 58 L58 58 L50 70 Z" fill="#ffb03a" stroke="#2b2118" stroke-width="2.5" stroke-linejoin="round"/>'
+  :'<ellipse cx="50" cy="60" rx="6" ry="4.5" fill="#2b2118"/><path d="M50 64 q0 6-8 6 M50 64 q0 6 8 6" fill="none" stroke="#2b2118" stroke-width="2.8" stroke-linecap="round"/>';
+ const whiskers=species==="猫"?'<path d="M14 58 L32 61 M15 68 L32 66 M86 58 L68 61 M85 68 L68 66" stroke="#2b2118" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>':"";
+ return '<svg viewBox="0 0 100 100" role="img" aria-label="宠物插画头像">'+ear+
+  '<circle cx="50" cy="56" r="34" fill="#fff7ea" stroke="#2b2118" stroke-width="3"/>'+
+  '<circle cx="37" cy="52" r="4.2" fill="#2b2118"/><circle cx="63" cy="52" r="4.2" fill="#2b2118"/>'+
+  '<circle cx="38.5" cy="50.5" r="1.4" fill="#fff"/><circle cx="64.5" cy="50.5" r="1.4" fill="#fff"/>'+
+  '<ellipse cx="29" cy="63" rx="7" ry="4.5" fill="#ffb3c2" opacity=".85"/><ellipse cx="71" cy="63" rx="7" ry="4.5" fill="#ffb3c2" opacity=".85"/>'+
+  (species==="猫"?'<path d="M42 26 v7 M50 24 v8 M58 26 v7" stroke="'+t1+'" stroke-width="3.4" stroke-linecap="round"/>':"")+
+  beak+whiskers+
+  '<path d="M28 84 Q50 96 72 84 L72 92 Q50 103 28 92 Z" fill="'+t1+'" stroke="#2b2118" stroke-width="2.6" stroke-linejoin="round"/>'+
+  '<circle cx="50" cy="93" r="5.5" fill="#ffd166" stroke="#2b2118" stroke-width="2.4"/><circle cx="50" cy="95" r="1.6" fill="#2b2118"/></svg>';
+}
+function render(){
+ const d=currentData(),theme=THEMES.find(t=>t.id===state.theme)||THEMES[0],type=TYPES[state.type];
+ const poster=$("poster");
+ poster.style.setProperty("--t1",theme.t1);poster.style.setProperty("--t2",theme.t2);poster.style.setProperty("--t3",theme.t3);
+ $("posterTitle").textContent=(d.name||"毛孩子")+"的"+type.poster.replace("毛孩子","");
+ $("posterSub").textContent=type.sub;
+ $("stampText").innerHTML=type.stamp;$("sealText").innerHTML=type.seal;
+ $("bandTitle").textContent=type.band;$("bandEn").textContent=type.en;
+ $("gExtraLabel").textContent=type.extraLabel;$("gExtra").textContent=type.extra;
+ const title=computeTitle(d);
+ $("titleText").textContent=title;$("cardTitle").textContent="★ "+title;
+ $("cardName").textContent=d.name||"待命名";
+ $("gSpecies").textContent=d.species;$("gBreed").textContent=d.breed||"神秘品种";
+ $("gGender").textContent=d.gender;$("gBirth").textContent=fmtBirth(d.birth);
+ $("gCity").textContent=d.city||"保密";$("gOwner").textContent=d.owner||"保密";
+ $("gFood").textContent=d.food||"来者不拒";
+ $("idNo").textContent=petIdNo(d)+" · "+theme.name;
+ $("signName").textContent=d.owner||"铲屎官";
+ const box=$("avatarBox");
+ box.querySelectorAll("img,svg").forEach(el=>el.remove());
+ if(state.photo){const img=document.createElement("img");img.src=state.photo;img.alt="宠物证件照";box.prepend(img)}
+ else box.insertAdjacentHTML("afterbegin",avatarSVG(d.species,theme.t1,theme.t2));
+ const stats=computeStats(d);
+ $("statBox").innerHTML=STAT_NAMES.map((n,i)=>
+  '<div class="stat"><span>'+n+'</span><div class="track"><div class="fill" style="width:'+stats[i]+'%"></div></div><output>'+stats[i]+'</output></div>').join("");
+ $("tagPills").innerHTML=d.tags.length?d.tags.map(t=>"<span>"+t+"</span>").join(""):'<span>还没选标签</span>';
+ const motto=d.motto||seededPick(MOTTOS,hashStr(d.name+d.tags.join(",")));
+ $("mottoText").textContent=motto;
+ const now=new Date();
+ $("posterDate").textContent="办证日期 "+now.getFullYear()+"."+String(now.getMonth()+1).padStart(2,"0")+"."+String(now.getDate()).padStart(2,"0");
+ document.querySelectorAll("#typeSeg button").forEach(b=>b.classList.toggle("on",b.dataset.type===state.type));
+ document.querySelectorAll(".theme").forEach(b=>b.classList.toggle("on",b.dataset.theme===state.theme));
+ document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("on",state.tags.includes(b.dataset.tag)));
+}
+function applyData(d){
+ $("fName").value=d.name||"";$("fSpecies").value=d.species||"猫";$("fBreed").value=d.breed||"";
+ $("fGender").value=d.gender||"小公主";$("fBirth").value=d.birth||"";$("fCity").value=d.city||"";
+ $("fOwner").value=d.owner||"";$("fFood").value=d.food||"";$("fMotto").value=d.motto||"";
+ state.tags=[...(d.tags||[])];state.type=d.type||"id";state.theme=d.theme||"cream";
+ state.titleSeed=d.titleSeed||0;render();
+}
+function validateName(){
+ const ok=$("fName").value.trim().length>0;
+ $("fName").classList.toggle("err",!ok);
+ if(!ok){toast("先给毛孩子填个名字吧");$("fName").focus()}
+ return ok;
+}
+/* ---------- build controls ---------- */
+$("tagChips").innerHTML=ALL_TAGS.map(t=>'<button type="button" class="chip" data-tag="'+t+'">'+t+"</button>").join("");
+$("themeGrid").innerHTML=THEMES.map(t=>
+ '<button type="button" class="theme" data-theme="'+t.id+'"><span class="sw" style="background:linear-gradient(120deg,'+t.t1+","+t.t2+')"></span>'+t.name+"</button>").join("");
+document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{
+ const t=b.dataset.tag;
+ if(state.tags.includes(t))state.tags=state.tags.filter(x=>x!==t);
+ else{if(state.tags.length>=5){toast("最多选 5 个标签，先取消一个吧");return}state.tags.push(t)}
+ render();
+}));
+document.querySelectorAll("#typeSeg button").forEach(b=>b.addEventListener("click",()=>{state.type=b.dataset.type;render()}));
+document.querySelectorAll(".theme").forEach(b=>b.addEventListener("click",()=>{state.theme=b.dataset.theme;render()}));
+["fName","fSpecies","fBreed","fGender","fBirth","fCity","fOwner","fFood","fMotto"].forEach(id=>{
+ $(id).addEventListener("input",()=>{$("fName").classList.remove("err");render()});
+ $(id).addEventListener("change",render);
+});
+document.querySelectorAll(".ex-btn").forEach(b=>b.addEventListener("click",()=>{
+ state.photo=null;$("photoThumb").textContent="还没传照片";
+ applyData(EXAMPLES[+b.dataset.ex]);toast("已载入示例「"+EXAMPLES[+b.dataset.ex].name+"」（虚构）");
+}));
+$("diceBtn").addEventListener("click",()=>{state.titleSeed++;render()});
+$("shuffleBtn").addEventListener("click",()=>{
+ const types=Object.keys(TYPES);
+ state.type=types[Math.floor(Math.random()*types.length)];
+ state.theme=THEMES[Math.floor(Math.random()*THEMES.length)].id;
+ state.titleSeed++;render();toast("换装完成："+TYPES[state.type].band+" · "+(THEMES.find(t=>t.id===state.theme)||{}).name);
+});
+$("againBtn").addEventListener("click",()=>{
+ state.photo=null;$("photoThumb").textContent="还没传照片";
+ applyData({name:"",species:"猫",breed:"",gender:"小公主",birth:"",city:"",owner:"",food:"",tags:[],motto:"",type:"id",theme:"cream",titleSeed:0});
+ window.scrollTo({top:0,behavior:"smooth"});$("fName").focus();
+});
+/* ---------- photo ---------- */
+$("photoBtn").addEventListener("click",()=>$("photoInput").click());
+$("photoClear").addEventListener("click",()=>{
+ state.photo=null;$("photoThumb").textContent="还没传照片";$("photoInput").value="";render();toast("已切换为插画头像");
+});
+$("photoInput").addEventListener("change",e=>{
+ const file=e.target.files[0];if(!file)return;
+ if(!file.type.startsWith("image/")){toast("请选择图片文件");return}
+ const reader=new FileReader();
+ reader.onload=()=>{state.photo=reader.result;
+  $("photoThumb").innerHTML='<img alt="已上传的宠物照片">';
+  $("photoThumb").querySelector("img").src=state.photo;
+  render();toast("证件照已就位，只存在本机")};
+ reader.onerror=()=>toast("照片读取失败，换一张试试");
+ reader.readAsDataURL(file);
+});
+/* ---------- share copy ---------- */
+function shareText(){
+ const d=currentData(),type=TYPES[state.type],stats=computeStats(d);
+ const top=STAT_NAMES[stats.indexOf(Math.max(...stats))];
+ return "我家"+(d.name||"毛孩子")+"有身份证啦！\n"+
+  "称号："+computeTitle(d)+"｜"+d.species+" · "+(d.breed||"神秘品种")+" · 常驻"+(d.city||"保密")+"\n"+
+  "性格标签："+(d.tags.join("、")||"保密")+"，最强项是「"+top+"」"+Math.max(...stats)+" 分\n"+
+  "座右铭："+(d.motto||seededPick(MOTTOS,hashStr(d.name+d.tags.join(","))))+"\n"+
+  "用 PawID 60 秒办的"+type.band+"，你家毛孩子也来一张？\n#宠物身份证 #PawID #我家毛孩子";
+}
+$("copyBtn").addEventListener("click",async()=>{
+ if(!validateName())return;
+ const text=shareText();
+ try{await navigator.clipboard.writeText(text);toast("分享文案已复制，去发小红书吧")}
+ catch(e){
+  const ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);
+  ta.select();try{document.execCommand("copy");toast("分享文案已复制")}catch(_){toast("复制失败，请手动选中海报文案")}
+  ta.remove();
+ }
+});
+/* ---------- history ---------- */
+const LS_KEY="pawid-history-v1";
+function loadHistory(){try{return JSON.parse(localStorage.getItem(LS_KEY))||[]}catch(e){return[]}}
+function saveHistory(list){try{localStorage.setItem(LS_KEY,JSON.stringify(list))}catch(e){toast("本机存储空间不足，收藏没存上")}}
+function renderHistory(){
+ const list=loadHistory(),q=$("histSearch").value.trim().toLowerCase();
+ const cats=list.filter(x=>x.species==="猫").length,dogs=list.filter(x=>x.species==="狗").length;
+ $("histStats").innerHTML='<span class="pill">共收藏 '+list.length+' 张</span><span class="pill">猫 '+cats+'</span><span class="pill">狗 '+dogs+'</span><span class="pill">其他 '+(list.length-cats-dogs)+"</span>";
+ const shown=list.filter(x=>!q||(x.name+x.breed+x.city+x.species).toLowerCase().includes(q));
+ if(!shown.length){
+  $("histList").innerHTML='<div class="empty">'+(list.length?"没有搜到匹配的收藏，换个关键词试试。":"还没有收藏。<br>办好一张卡，点「存入收藏」，下次一键载入。")+"</div>";
+  return;
+ }
+ $("histList").innerHTML=shown.map(x=>{
+  const theme=THEMES.find(t=>t.id===x.theme)||THEMES[0];
+  return '<div class="hist-item"><div class="hist-dot" style="background:linear-gradient(135deg,'+theme.t1+","+theme.t2+')">'+
+   '<svg viewBox="0 0 100 100"><ellipse cx="50" cy="66" rx="24" ry="19"/><ellipse cx="22" cy="44" rx="10" ry="14"/><ellipse cx="41" cy="31" rx="10" ry="15"/><ellipse cx="61" cy="31" rx="10" ry="15"/><ellipse cx="80" cy="44" rx="10" ry="14"/></svg></div>'+
+   '<div class="meta"><b>'+escapeHtml(x.name)+'</b> · '+escapeHtml(TYPES[x.type]?TYPES[x.type].band:"身份证")+
+   "<p>"+escapeHtml(x.species+" · "+(x.breed||"神秘品种")+" · "+(x.city||"保密")+" · "+(x.tags||[]).join("、"))+"</p></div>"+
+   '<button class="btn" data-load="'+x.id+'" type="button">载入</button>'+
+   '<button class="btn" data-del="'+x.id+'" type="button">删除</button></div>';
+ }).join("");
+ document.querySelectorAll("[data-load]").forEach(b=>b.addEventListener("click",()=>{
+  const item=loadHistory().find(x=>String(x.id)===b.dataset.load);
+  if(item){state.photo=null;$("photoThumb").textContent="还没传照片";applyData(item);toast("已载入「"+item.name+"」的档案");window.scrollTo({top:0,behavior:"smooth"})}
+ }));
+ document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{
+  saveHistory(loadHistory().filter(x=>String(x.id)!==b.dataset.del));renderHistory();toast("已删除这条收藏");
+ }));
+}
+function escapeHtml(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("saveBtn").addEventListener("click",()=>{
+ if(!validateName())return;
+ const d=currentData();d.id=Date.now();
+ const list=loadHistory();list.unshift(d);saveHistory(list.slice(0,60));renderHistory();
+ toast("已存入收藏："+d.name+"的"+TYPES[d.type].band);
+});
+$("histSearch").addEventListener("input",renderHistory);
+$("histClear").addEventListener("click",()=>{
+ if(!loadHistory().length){toast("收藏本来就是空的");return}
+ saveHistory([]);renderHistory();toast("收藏已清空");
+});
+/* ---------- export PNG (1080x1350, canvas redraw) ---------- */
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function drawPaw(ctx,x,y,s,color,alpha){
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=color;ctx.translate(x,y);ctx.scale(s,s);
+ [[0,16,24,19],[-28,-6,10,14],[-9,-19,10,15],[11,-19,10,15],[30,-6,10,14]].forEach(p=>{
+  ctx.beginPath();ctx.ellipse(p[0],p[1],p[2],p[3],0,0,Math.PI*2);ctx.fill()});
+ ctx.restore();
+}
+function wrapText(ctx,text,x,y,maxW,lineH,maxLines){
+ const chars=[...text];let line="",lines=0;
+ for(const ch of chars){
+  if(ctx.measureText(line+ch).width>maxW&&line){
+   ctx.fillText(line,x,y);y+=lineH;lines++;line=ch;
+   if(lines>=maxLines-1)break;
+  }else line+=ch;
+ }
+ if(line&&lines<maxLines)ctx.fillText(line,x,y);
+ return y;
+}
+async function exportPNG(){
+ if(!validateName())return;
+ const btn=$("exportBtn");btn.disabled=true;btn.textContent="正在生成…";
+ try{
+  const d=currentData(),theme=THEMES.find(t=>t.id===state.theme)||THEMES[0],type=TYPES[state.type];
+  const stats=computeStats(d),title=computeTitle(d);
+  const motto=d.motto||seededPick(MOTTOS,hashStr(d.name+d.tags.join(",")));
+  const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;
+  const x=c.getContext("2d"),INK="#2b2118";
+  const bg=x.createLinearGradient(0,0,W,H);
+  bg.addColorStop(0,theme.t3);bg.addColorStop(.48,"#fffdf8");bg.addColorStop(1,theme.t3);
+  x.fillStyle=bg;x.fillRect(0,0,W,H);
+  x.globalAlpha=.16;x.fillStyle=theme.t1;x.beginPath();x.arc(W-40,60,270,0,Math.PI*2);x.fill();
+  x.fillStyle=theme.t2;x.beginPath();x.arc(30,H-40,210,0,Math.PI*2);x.fill();x.globalAlpha=1;
+  drawPaw(x,930,330,1.15,theme.t1,.20);drawPaw(x,120,1030,.8,theme.t1,.18);
+  x.fillStyle=theme.t1;x.font="900 27px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("P A W I D · O F F I C I A L   C U T E",64,92);
+  x.fillStyle=INK;x.font="900 64px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText((d.name||"毛孩子")+"的"+type.poster.replace("毛孩子",""),64,166);
+  x.fillStyle="#7a6a58";x.font="700 27px 'PingFang SC','Microsoft YaHei',sans-serif";
+  wrapText(x,type.sub,64,212,760,36,2);
+  // stamp
+  x.save();x.translate(948,150);x.rotate(.19);
+  x.strokeStyle="#e5484d";x.lineWidth=6;x.beginPath();x.arc(0,0,72,0,Math.PI*2);x.stroke();
+  x.fillStyle="#e5484d";x.font="900 27px 'PingFang SC','Microsoft YaHei',sans-serif";x.textAlign="center";
+  type.stamp.split("<br>").forEach((s,i)=>x.fillText(s,0,-4+i*34));
+  x.restore();x.textAlign="left";
+  // card shadow + body
+  x.fillStyle=INK;rr(x,72,272,W-128,620,34);x.fill();
+  x.fillStyle="#fffdf8";rr(x,64,264,W-128,620,34);x.fill();
+  x.strokeStyle=INK;x.lineWidth=6;rr(x,64,264,W-128,620,34);x.stroke();
+  x.save();rr(x,64,264,W-128,620,34);x.clip();
+  const band=x.createLinearGradient(64,0,W-64,0);band.addColorStop(0,theme.t1);band.addColorStop(1,theme.t2);
+  x.fillStyle=band;x.fillRect(64,264,W-128,84);
+  x.fillStyle="#fff";x.font="900 36px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText(type.band.split("").join(" "),96,320);
+  x.font="800 22px sans-serif";x.textAlign="right";x.fillText(type.en,W-96,318);x.textAlign="left";
+  x.fillStyle=INK;x.fillRect(64,344,W-128,4);
+  // avatar
+  const ax=96,ay=376,aw=300,ah=340;
+  const ag=x.createLinearGradient(ax,ay,ax,ay+ah);ag.addColorStop(0,theme.t3);ag.addColorStop(1,"#ffffff");
+  x.fillStyle=ag;rr(x,ax,ay,aw,ah,26);x.fill();
+  if(state.photo){
+   const img=new Image();await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=state.photo});
+   x.save();rr(x,ax,ay,aw,ah,26);x.clip();
+   const scale=Math.max(aw/img.width,ah/img.height),dw=img.width*scale,dh=img.height*scale;
+   x.drawImage(img,ax+(aw-dw)/2,ay+(ah-dh)/2,dw,dh);x.restore();
+  }else{
+   const cx=ax+aw/2,cy=ay+ah/2+8,R=104;
+   x.fillStyle=theme.t1;x.strokeStyle=INK;x.lineWidth=6;x.lineJoin="round";
+   if(d.species==="猫"){
+    x.beginPath();x.moveTo(cx-72,cy-52);x.lineTo(cx-96,cy-142);x.lineTo(cx-8,cy-96);x.closePath();x.fill();x.stroke();
+    x.beginPath();x.moveTo(cx+72,cy-52);x.lineTo(cx+96,cy-142);x.lineTo(cx+8,cy-96);x.closePath();x.fill();x.stroke();
+    x.fillStyle="#ffd9e2";
+    x.beginPath();x.moveTo(cx-66,cy-72);x.lineTo(cx-80,cy-122);x.lineTo(cx-30,cy-92);x.closePath();x.fill();
+    x.beginPath();x.moveTo(cx+66,cy-72);x.lineTo(cx+80,cy-122);x.lineTo(cx+30,cy-92);x.closePath();x.fill();
+   }else if(d.species==="狗"){
+    x.beginPath();x.ellipse(cx-102,cy-18,32,72,.24,0,Math.PI*2);x.fill();x.stroke();
+    x.beginPath();x.ellipse(cx+102,cy-18,32,72,-.24,0,Math.PI*2);x.fill();x.stroke();
+   }else if(d.species==="兔子"){
+    x.beginPath();x.ellipse(cx-44,cy-128,27,68,-.1,0,Math.PI*2);x.fill();x.stroke();
+    x.beginPath();x.ellipse(cx+44,cy-128,27,68,.1,0,Math.PI*2);x.fill();x.stroke();
+    x.fillStyle="#ffd9e2";
+    x.beginPath();x.ellipse(cx-44,cy-124,13,46,-.1,0,Math.PI*2);x.fill();
+    x.beginPath();x.ellipse(cx+44,cy-124,13,46,.1,0,Math.PI*2);x.fill();
+   }else{
+    x.beginPath();x.arc(cx-70,cy-76,30,0,Math.PI*2);x.fill();x.stroke();
+    x.beginPath();x.arc(cx+70,cy-76,30,0,Math.PI*2);x.fill();x.stroke();
+   }
+   x.fillStyle="#fff7ea";x.strokeStyle=INK;x.lineWidth=7;
+   x.beginPath();x.arc(cx,cy,R,0,Math.PI*2);x.fill();x.stroke();
+   if(d.species==="猫"){x.strokeStyle=theme.t1;x.lineWidth=9;x.lineCap="round";
+    [-24,0,24].forEach(o=>{x.beginPath();x.moveTo(cx+o,cy-92);x.lineTo(cx+o,cy-72);x.stroke()})}
+   x.fillStyle=INK;
+   x.beginPath();x.arc(cx-40,cy-14,12,0,Math.PI*2);x.arc(cx+40,cy-14,12,0,Math.PI*2);x.fill();
+   x.fillStyle="#fff";
+   x.beginPath();x.arc(cx-36,cy-18,4,0,Math.PI*2);x.arc(cx+44,cy-18,4,0,Math.PI*2);x.fill();
+   x.fillStyle="rgba(255,179,194,.9)";
+   x.beginPath();x.ellipse(cx-64,cy+22,21,13,0,0,Math.PI*2);x.ellipse(cx+64,cy+22,21,13,0,0,Math.PI*2);x.fill();
+   if(d.species==="鸟"){
+    x.fillStyle="#ffb03a";x.strokeStyle=INK;x.lineWidth=5;
+    x.beginPath();x.moveTo(cx-24,cy+8);x.lineTo(cx+24,cy+8);x.lineTo(cx,cy+42);x.closePath();x.fill();x.stroke();
+   }else{
+    x.fillStyle=INK;x.beginPath();x.ellipse(cx,cy+12,17,12,0,0,Math.PI*2);x.fill();
+    x.strokeStyle=INK;x.lineWidth=7;x.lineCap="round";
+    x.beginPath();x.arc(cx-17,cy+18,17,.15*Math.PI,.85*Math.PI);x.stroke();
+    x.beginPath();x.arc(cx+17,cy+18,17,.15*Math.PI,.85*Math.PI);x.stroke();
+   }
+   if(d.species==="猫"){x.strokeStyle="rgba(43,33,24,.55)";x.lineWidth=6;
+    [[-108,8,-66,16],[-104,38,-66,30],[108,8,66,16],[104,38,66,30]].forEach(w=>{
+     x.beginPath();x.moveTo(cx+w[0],cy+w[1]);x.lineTo(cx+w[2],cy+w[3]);x.stroke()})}
+   x.fillStyle=theme.t1;x.strokeStyle=INK;x.lineWidth=6;
+   x.beginPath();x.moveTo(cx-68,cy+84);x.quadraticCurveTo(cx,cy+118,cx+68,cy+84);
+   x.lineTo(cx+68,cy+106);x.quadraticCurveTo(cx,cy+140,cx-68,cy+106);x.closePath();x.fill();x.stroke();
+   x.fillStyle="#ffd166";x.beginPath();x.arc(cx,cy+116,16,0,Math.PI*2);x.fill();x.stroke();
+   x.fillStyle=INK;x.beginPath();x.arc(cx,cy+121,4.5,0,Math.PI*2);x.fill();
+  }
+  x.strokeStyle=INK;x.lineWidth=5;rr(x,ax,ay,aw,ah,26);x.stroke();
+  // name + title
+  const tx=436;
+  x.fillStyle=INK;x.font="900 76px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText(d.name||"待命名",tx,452);
+  x.font="900 27px 'PingFang SC','Microsoft YaHei',sans-serif";
+  const tw=x.measureText("★ "+title).width+44;
+  x.fillStyle=INK;rr(x,tx,476,tw,50,25);x.fill();
+  x.fillStyle="#ffd166";x.fillText("★ "+title,tx+22,510);
+  // info grid
+  const rows=[["物种",d.species],["品种",d.breed||"神秘品种"],["性别",d.gender],["生日",fmtBirth(d.birth)],
+   ["常驻城市",d.city||"保密"],["铲屎官",d.owner||"保密"],["最爱食物",d.food||"来者不拒"],[type.extraLabel.split(" ")[0],type.extra]];
+  rows.forEach((r,i)=>{
+   const col=i%2,row=Math.floor(i/2),gx=tx+col*272,gy=556+row*54;
+   x.fillStyle="#7a6a58";x.font="900 20px 'PingFang SC','Microsoft YaHei',sans-serif";x.fillText(r[0],gx,gy);
+   x.fillStyle=INK;x.font="800 27px 'PingFang SC','Microsoft YaHei',sans-serif";
+   let v=r[1];while(x.measureText(v).width>262&&v.length>1)v=v.slice(0,-1);
+   x.fillText(v,gx,gy+32);
+   x.strokeStyle="#e5d5ba";x.lineWidth=3;x.setLineDash([7,7]);
+   x.beginPath();x.moveTo(gx,gy+42);x.lineTo(gx+252,gy+42);x.stroke();x.setLineDash([]);
+  });
+  // barcode + id
+  x.fillStyle=INK;let bx=96;const bh=hashStr(d.name);
+  for(let i=0;i<42;i++){const w=2+((bh>>>(i%24))%4)*2;if(i%2===0)x.fillRect(bx,786,w,42);bx+=w+3}
+  x.fillStyle="#7a6a58";x.font="800 22px sans-serif";x.fillText(petIdNo(d)+" · "+theme.name,96,856);
+  x.textAlign="center";x.fillStyle="#7a6a58";x.font="800 20px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("铲 屎 官 签 名",640,800);
+  x.fillStyle=INK;x.font="900 38px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText(d.owner||"铲屎官",640,842);
+  x.strokeStyle=INK;x.lineWidth=4;x.beginPath();x.moveTo(540,856);x.lineTo(740,856);x.stroke();
+  x.textAlign="left";
+  x.save();x.translate(W-150,812);x.rotate(-.14);
+  x.strokeStyle=theme.t1;x.lineWidth=5;rr(x,-56,-56,112,112,22);x.stroke();
+  x.fillStyle=theme.t1;x.font="900 26px 'PingFang SC','Microsoft YaHei',sans-serif";x.textAlign="center";
+  type.seal.split("<br>").forEach((s,i)=>x.fillText(s,0,-6+i*34));
+  x.restore();x.textAlign="left";x.restore();
+  // bottom panels
+  const py=908,ph=292;
+  x.fillStyle="rgba(255,253,248,.95)";rr(x,64,py,560,ph,28);x.fill();
+  x.strokeStyle=INK;x.lineWidth=5;rr(x,64,py,560,ph,28);x.stroke();
+  x.fillStyle=theme.t1;x.font="900 24px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("性 格 雷 达",96,py+52);
+  STAT_NAMES.forEach((n,i)=>{
+   const sy=py+96+i*42;
+   x.fillStyle=INK;x.font="900 25px 'PingFang SC','Microsoft YaHei',sans-serif";x.fillText(n,96,sy+8);
+   x.fillStyle="#fff";rr(x,196,sy-14,330,22,11);x.fill();
+   const fg=x.createLinearGradient(196,0,526,0);fg.addColorStop(0,theme.t1);fg.addColorStop(1,theme.t2);
+   x.fillStyle=fg;rr(x,196,sy-14,Math.max(22,330*stats[i]/100),22,11);x.fill();
+   x.strokeStyle=INK;x.lineWidth=3.5;rr(x,196,sy-14,330,22,11);x.stroke();
+   x.fillStyle=INK;x.font="900 25px sans-serif";x.fillText(String(stats[i]),542,sy+8);
+  });
+  x.fillStyle="rgba(255,253,248,.95)";rr(x,648,py,W-712,ph,28);x.fill();
+  x.strokeStyle=INK;x.lineWidth=5;rr(x,648,py,W-712,ph,28);x.stroke();
+  x.fillStyle=theme.t1;x.font="900 24px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("性 格 标 签",680,py+52);
+  let px=680,pyy=py+76;
+  x.font="900 24px 'PingFang SC','Microsoft YaHei',sans-serif";
+  (d.tags.length?d.tags:["还没选标签"]).forEach(t=>{
+   const w=x.measureText(t).width+36;
+   if(px+w>W-96){px=680;pyy+=54}
+   x.fillStyle=theme.t3;rr(x,px,pyy,w,42,21);x.fill();
+   x.strokeStyle=INK;x.lineWidth=3.5;rr(x,px,pyy,w,42,21);x.stroke();
+   x.fillStyle=INK;x.fillText(t,px+18,pyy+30);px+=w+12;
+  });
+  x.fillStyle=INK;x.font="900 33px 'PingFang SC','Microsoft YaHei',sans-serif";
+  wrapText(x,"“"+motto+"”",680,pyy+104,W-712-64,46,3);
+  x.fillStyle="#7a6a58";x.font="800 24px 'PingFang SC','Microsoft YaHei',sans-serif";
+  x.fillText("由 PawID 生成 · 给毛孩子一个正式身份",64,H-62);
+  const now=new Date();
+  x.textAlign="right";
+  x.fillText("办证日期 "+now.getFullYear()+"."+String(now.getMonth()+1).padStart(2,"0")+"."+String(now.getDate()).padStart(2,"0"),W-64,H-62);
+  x.textAlign="left";
+  const a=document.createElement("a");
+  a.download="PawID-"+(d.name||"pet")+"-"+state.type+".png";
+  a.href=c.toDataURL("image/png");a.click();
+  toast("高清图已导出（1080×1350），去发小红书吧");
+ }catch(e){toast("导出失败，换个浏览器或关掉流畅模式再试")}
+ btn.disabled=false;btn.textContent="导出高清图";
+}
+$("exportBtn").addEventListener("click",exportPNG);
+/* ---------- smooth mode + FPS (delayed sampling, auto-degrade) ---------- */
+function setSmooth(on,auto){
+ document.body.classList.toggle("smooth",on);
+ $("smoothBtn").setAttribute("aria-checked",String(on));
+ if(auto&&on)toast("检测到帧率偏低，已自动开启流畅模式");
+}
+$("smoothBtn").addEventListener("click",()=>{
+ const on=!document.body.classList.contains("smooth");setSmooth(on,false);
+ toast(on?"流畅模式已开启：关闭漂浮动画":"流畅模式已关闭");
+});
+(function fpsMeter(){
+ let frames=0,start=performance.now(),samples=[];
+ function loop(now){
+  frames++;
+  if(now-start>=1000){
+   const fps=Math.round(frames*1000/(now-start));
+   samples.push(fps);frames=0;start=now;
+   $("fpsPill").textContent="FPS "+fps+(document.body.classList.contains("smooth")?" · 流畅":"");
+   window.__pawidFps=fps;
+   if(samples.length===4&&samples.slice(1).every(v=>v<30)&&!document.body.classList.contains("smooth"))setSmooth(true,true);
+  }
+  requestAnimationFrame(loop);
+ }
+ setTimeout(()=>requestAnimationFrame(loop),600);
+})();
+/* ---------- init ---------- */
+applyData(EXAMPLES[0]);
+renderHistory();
+window.__pawidReady=true;
+</script>
+</body>
+</html>
